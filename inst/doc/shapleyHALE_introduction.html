@@ -1,0 +1,535 @@
+<!DOCTYPE html>
+
+<html>
+
+<head>
+
+<meta charset="utf-8" />
+<meta name="generator" content="pandoc" />
+<meta http-equiv="X-UA-Compatible" content="IE=EDGE" />
+
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+
+<meta name="author" content="Jun‑Yan Xi; Sun Yat-sen University; Email: xijy3@mail2.sysu.edu.cn; ORCID: https://orcid.org/0000-0001-7473-7783" />
+
+<meta name="date" content="2026-07-21" />
+
+<title>Shapley Decomposition of Health‑Adjusted Life Expectancy with shapleyHALE</title>
+
+<script>// Pandoc 2.9 adds attributes on both header and div. We remove the former (to
+// be compatible with the behavior of Pandoc < 2.8).
+document.addEventListener('DOMContentLoaded', function(e) {
+  var hs = document.querySelectorAll("div.section[class*='level'] > :first-child");
+  var i, h, a;
+  for (i = 0; i < hs.length; i++) {
+    h = hs[i];
+    if (!/^h[1-6]$/i.test(h.tagName)) continue;  // it should be a header h1-h6
+    a = h.attributes;
+    while (a.length > 0) h.removeAttribute(a[0].name);
+  }
+});
+</script>
+
+<style type="text/css">
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+span.underline{text-decoration: underline;}
+div.column{display: inline-block; vertical-align: top; width: 50%;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+</style>
+
+
+
+<style type="text/css">
+code {
+white-space: pre;
+}
+.sourceCode {
+overflow: visible;
+}
+</style>
+<style type="text/css" data-origin="pandoc">
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+{ counter-reset: source-line 0; }
+pre.numberSource code > span
+{ position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+{ content: counter(source-line);
+position: relative; left: -1em; text-align: right; vertical-align: baseline;
+border: none; display: inline-block;
+-webkit-touch-callout: none; -webkit-user-select: none;
+-khtml-user-select: none; -moz-user-select: none;
+-ms-user-select: none; user-select: none;
+padding: 0 4px; width: 4em;
+color: #aaaaaa;
+}
+pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa; padding-left: 4px; }
+div.sourceCode
+{ }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+code span.al { color: #ff0000; font-weight: bold; } 
+code span.an { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.at { color: #7d9029; } 
+code span.bn { color: #40a070; } 
+code span.bu { color: #008000; } 
+code span.cf { color: #007020; font-weight: bold; } 
+code span.ch { color: #4070a0; } 
+code span.cn { color: #880000; } 
+code span.co { color: #60a0b0; font-style: italic; } 
+code span.cv { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.do { color: #ba2121; font-style: italic; } 
+code span.dt { color: #902000; } 
+code span.dv { color: #40a070; } 
+code span.er { color: #ff0000; font-weight: bold; } 
+code span.ex { } 
+code span.fl { color: #40a070; } 
+code span.fu { color: #06287e; } 
+code span.im { color: #008000; font-weight: bold; } 
+code span.in { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.kw { color: #007020; font-weight: bold; } 
+code span.op { color: #666666; } 
+code span.ot { color: #007020; } 
+code span.pp { color: #bc7a00; } 
+code span.sc { color: #4070a0; } 
+code span.ss { color: #bb6688; } 
+code span.st { color: #4070a0; } 
+code span.va { color: #19177c; } 
+code span.vs { color: #4070a0; } 
+code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } 
+</style>
+<script>
+// apply pandoc div.sourceCode style to pre.sourceCode instead
+(function() {
+  var sheets = document.styleSheets;
+  for (var i = 0; i < sheets.length; i++) {
+    if (sheets[i].ownerNode.dataset["origin"] !== "pandoc") continue;
+    try { var rules = sheets[i].cssRules; } catch (e) { continue; }
+    var j = 0;
+    while (j < rules.length) {
+      var rule = rules[j];
+      // check if there is a div.sourceCode rule
+      if (rule.type !== rule.STYLE_RULE || rule.selectorText !== "div.sourceCode") {
+        j++;
+        continue;
+      }
+      var style = rule.style.cssText;
+      // check if color or background-color is set
+      if (rule.style.color === '' && rule.style.backgroundColor === '') {
+        j++;
+        continue;
+      }
+      // replace div.sourceCode by a pre.sourceCode rule
+      sheets[i].deleteRule(j);
+      sheets[i].insertRule('pre.sourceCode{' + style + '}', j);
+    }
+  }
+})();
+</script>
+
+
+
+
+<style type="text/css">body {
+background-color: #fff;
+margin: 1em auto;
+max-width: 700px;
+overflow: visible;
+padding-left: 2em;
+padding-right: 2em;
+font-family: "Open Sans", "Helvetica Neue", Helvetica, Arial, sans-serif;
+font-size: 14px;
+line-height: 1.35;
+}
+#TOC {
+clear: both;
+margin: 0 0 10px 10px;
+padding: 4px;
+width: 400px;
+border: 1px solid #CCCCCC;
+border-radius: 5px;
+background-color: #f6f6f6;
+font-size: 13px;
+line-height: 1.3;
+}
+#TOC .toctitle {
+font-weight: bold;
+font-size: 15px;
+margin-left: 5px;
+}
+#TOC ul {
+padding-left: 40px;
+margin-left: -1.5em;
+margin-top: 5px;
+margin-bottom: 5px;
+}
+#TOC ul ul {
+margin-left: -2em;
+}
+#TOC li {
+line-height: 16px;
+}
+table {
+margin: 1em auto;
+border-width: 1px;
+border-color: #DDDDDD;
+border-style: outset;
+border-collapse: collapse;
+}
+table th {
+border-width: 2px;
+padding: 5px;
+border-style: inset;
+}
+table td {
+border-width: 1px;
+border-style: inset;
+line-height: 18px;
+padding: 5px 5px;
+}
+table, table th, table td {
+border-left-style: none;
+border-right-style: none;
+}
+table thead, table tr.even {
+background-color: #f7f7f7;
+}
+p {
+margin: 0.5em 0;
+}
+blockquote {
+background-color: #f6f6f6;
+padding: 0.25em 0.75em;
+}
+hr {
+border-style: solid;
+border: none;
+border-top: 1px solid #777;
+margin: 28px 0;
+}
+dl {
+margin-left: 0;
+}
+dl dd {
+margin-bottom: 13px;
+margin-left: 13px;
+}
+dl dt {
+font-weight: bold;
+}
+ul {
+margin-top: 0;
+}
+ul li {
+list-style: circle outside;
+}
+ul ul {
+margin-bottom: 0;
+}
+pre, code {
+background-color: #f7f7f7;
+border-radius: 3px;
+color: #333;
+white-space: pre-wrap; 
+}
+pre {
+border-radius: 3px;
+margin: 5px 0px 10px 0px;
+padding: 10px;
+}
+pre:not([class]) {
+background-color: #f7f7f7;
+}
+code {
+font-family: Consolas, Monaco, 'Courier New', monospace;
+font-size: 85%;
+}
+p > code, li > code {
+padding: 2px 0px;
+}
+div.figure {
+text-align: center;
+}
+img {
+background-color: #FFFFFF;
+padding: 2px;
+border: 1px solid #DDDDDD;
+border-radius: 3px;
+border: 1px solid #CCCCCC;
+margin: 0 5px;
+}
+h1 {
+margin-top: 0;
+font-size: 35px;
+line-height: 40px;
+}
+h2 {
+border-bottom: 4px solid #f7f7f7;
+padding-top: 10px;
+padding-bottom: 2px;
+font-size: 145%;
+}
+h3 {
+border-bottom: 2px solid #f7f7f7;
+padding-top: 10px;
+font-size: 120%;
+}
+h4 {
+border-bottom: 1px solid #f7f7f7;
+margin-left: 8px;
+font-size: 105%;
+}
+h5, h6 {
+border-bottom: 1px solid #ccc;
+font-size: 105%;
+}
+a {
+color: #0033dd;
+text-decoration: none;
+}
+a:hover {
+color: #6666ff; }
+a:visited {
+color: #800080; }
+a:visited:hover {
+color: #BB00BB; }
+a[href^="http:"] {
+text-decoration: underline; }
+a[href^="https:"] {
+text-decoration: underline; }
+
+code > span.kw { color: #555; font-weight: bold; } 
+code > span.dt { color: #902000; } 
+code > span.dv { color: #40a070; } 
+code > span.bn { color: #d14; } 
+code > span.fl { color: #d14; } 
+code > span.ch { color: #d14; } 
+code > span.st { color: #d14; } 
+code > span.co { color: #888888; font-style: italic; } 
+code > span.ot { color: #007020; } 
+code > span.al { color: #ff0000; font-weight: bold; } 
+code > span.fu { color: #900; font-weight: bold; } 
+code > span.er { color: #a61717; background-color: #e3d2d2; } 
+</style>
+
+
+
+
+</head>
+
+<body>
+
+
+
+
+<h1 class="title toc-ignore">Shapley Decomposition of Health‑Adjusted
+Life Expectancy with shapleyHALE</h1>
+<h4 class="author">Jun‑Yan Xi; Sun Yat-sen University; Email: <a href="mailto:xijy3@mail2.sysu.edu.cn" class="email">xijy3@mail2.sysu.edu.cn</a>; ORCID: <a href="https://orcid.org/0000-0001-7473-7783" class="uri">https://orcid.org/0000-0001-7473-7783</a></h4>
+<h4 class="date">2026-07-21</h4>
+
+
+
+<div id="introduction" class="section level2">
+<h2>Introduction</h2>
+<p><strong>Health‑adjusted life expectancy (HALE)</strong> integrates
+mortality and morbidity into a single summary measure of population
+health. Conventional decomposition methods assume that diseases act
+independently, which can obscure important interactions in an era of
+rising multimorbidity. The <strong>shapleyHALE</strong> package provides
+a Shapley‑value‑based framework that fully accounts for higher‑order
+interactions among causes, separates mortality from disability effects,
+and quantifies pairwise synergies or antagonisms. This vignette
+demonstrates the package’s core functionality using simulated Global
+Burden of Disease (GBD) data.</p>
+</div>
+<div id="installation" class="section level2">
+<h2>Installation</h2>
+<p>You can install the development version from GitHub (or locally)
+with:</p>
+<div class="sourceCode" id="cb1"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" tabindex="-1"></a><span class="co"># install.packages(&quot;devtools&quot;)</span></span>
+<span id="cb1-2"><a href="#cb1-2" tabindex="-1"></a><span class="co"># devtools::install_github(&quot;username/shapleyHALE&quot;)</span></span></code></pre></div>
+<p>After installation, load the package along with
+<code>data.table</code> (which is used internally and recommended for
+data handling).</p>
+<div class="sourceCode" id="cb2"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" tabindex="-1"></a><span class="fu">library</span>(shapleyHALE)</span>
+<span id="cb2-2"><a href="#cb2-2" tabindex="-1"></a><span class="fu">library</span>(data.table)</span></code></pre></div>
+</div>
+<div id="data-structure" class="section level2">
+<h2>Data structure</h2>
+<p>The package expects cause‑specific <strong>mortality rates</strong>
+and <strong>years lived with disability (YLD) rates</strong>, typically
+obtained from the GBD study. The built‑in demo dataset demo_gbd mimics
+such data:</p>
+<div class="sourceCode" id="cb3"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" tabindex="-1"></a><span class="fu">data</span>(<span class="st">&quot;demo_gbd&quot;</span>)</span>
+<span id="cb3-2"><a href="#cb3-2" tabindex="-1"></a><span class="fu">data</span>(<span class="st">&quot;age_info_demo&quot;</span>)</span>
+<span id="cb3-3"><a href="#cb3-3" tabindex="-1"></a></span>
+<span id="cb3-4"><a href="#cb3-4" tabindex="-1"></a><span class="fu">str</span>(demo_gbd)</span>
+<span id="cb3-5"><a href="#cb3-5" tabindex="-1"></a><span class="fu">head</span>(demo_gbd)</span></code></pre></div>
+<ul>
+<li><code>measure_id</code>: 1 = mortality, 3 = YLD</li>
+<li><code>year</code>: 1990 or 2023</li>
+<li><code>cause_id</code>: character cause identifier (e.g.,
+<code>c1</code>, <code>c2</code>)</li>
+<li><code>age_id</code>: numeric age group ID, matching
+<code>age_info_demo</code></li>
+<li><code>val</code>, <code>lower</code>, <code>upper</code>: point
+estimate and 95% uncertainty interval of the rate</li>
+</ul>
+<p>The dataset <code>age_info_demo</code> provides age group boundaries
+and widths:</p>
+<div class="sourceCode" id="cb4"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" tabindex="-1"></a>age_info_demo</span></code></pre></div>
+</div>
+<div id="step-1-creating-rate-matrices" class="section level2">
+<h2>Step 1: Creating rate matrices</h2>
+<p>The function <code>create_rate_matrix()</code> extracts and reshapes
+cause‑age rates into a matrix (rows = ages, columns = causes). Here we
+build the baseline (1990) and target (2023) matrices for mortality and
+YLD.</p>
+<div class="sourceCode" id="cb5"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" tabindex="-1"></a>cause_ids <span class="ot">&lt;-</span> <span class="fu">unique</span>(demo_gbd<span class="sc">$</span>cause_id)</span>
+<span id="cb5-2"><a href="#cb5-2" tabindex="-1"></a>age_ids   <span class="ot">&lt;-</span> age_info_demo<span class="sc">$</span>age_id</span>
+<span id="cb5-3"><a href="#cb5-3" tabindex="-1"></a></span>
+<span id="cb5-4"><a href="#cb5-4" tabindex="-1"></a>mx_1990   <span class="ot">&lt;-</span> <span class="fu">create_rate_matrix</span>(demo_gbd[measure_id <span class="sc">==</span> <span class="dv">1</span>], <span class="dv">1990</span>, cause_ids, age_ids)</span>
+<span id="cb5-5"><a href="#cb5-5" tabindex="-1"></a>mx_2023   <span class="ot">&lt;-</span> <span class="fu">create_rate_matrix</span>(demo_gbd[measure_id <span class="sc">==</span> <span class="dv">1</span>], <span class="dv">2023</span>, cause_ids, age_ids)</span>
+<span id="cb5-6"><a href="#cb5-6" tabindex="-1"></a>yld_1990  <span class="ot">&lt;-</span> <span class="fu">create_rate_matrix</span>(demo_gbd[measure_id <span class="sc">==</span> <span class="dv">3</span>], <span class="dv">1990</span>, cause_ids, age_ids)</span>
+<span id="cb5-7"><a href="#cb5-7" tabindex="-1"></a>yld_2023  <span class="ot">&lt;-</span> <span class="fu">create_rate_matrix</span>(demo_gbd[measure_id <span class="sc">==</span> <span class="dv">3</span>], <span class="dv">2023</span>, cause_ids, age_ids)</span>
+<span id="cb5-8"><a href="#cb5-8" tabindex="-1"></a></span>
+<span id="cb5-9"><a href="#cb5-9" tabindex="-1"></a><span class="co"># Quick check</span></span>
+<span id="cb5-10"><a href="#cb5-10" tabindex="-1"></a><span class="fu">dim</span>(mx_1990)</span>
+<span id="cb5-11"><a href="#cb5-11" tabindex="-1"></a><span class="fu">head</span>(mx_1990[, <span class="dv">1</span><span class="sc">:</span><span class="dv">5</span>])</span></code></pre></div>
+<p>Step 2: HALE computation (Sullivan method)
+<code>compute_hale()</code> implements the standard Sullivan method. It
+requires age‑specific total mortality and YLD rates, plus the age
+information table.</p>
+<div class="sourceCode" id="cb6"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" tabindex="-1"></a>total_mx_1990  <span class="ot">&lt;-</span> <span class="fu">rowSums</span>(mx_1990)</span>
+<span id="cb6-2"><a href="#cb6-2" tabindex="-1"></a>total_yld_1990 <span class="ot">&lt;-</span> <span class="fu">rowSums</span>(yld_1990)</span>
+<span id="cb6-3"><a href="#cb6-3" tabindex="-1"></a>total_mx_2023  <span class="ot">&lt;-</span> <span class="fu">rowSums</span>(mx_2023)</span>
+<span id="cb6-4"><a href="#cb6-4" tabindex="-1"></a>total_yld_2023 <span class="ot">&lt;-</span> <span class="fu">rowSums</span>(yld_2023)</span>
+<span id="cb6-5"><a href="#cb6-5" tabindex="-1"></a></span>
+<span id="cb6-6"><a href="#cb6-6" tabindex="-1"></a>hale_1990 <span class="ot">&lt;-</span> <span class="fu">compute_hale</span>(total_mx_1990, total_yld_1990, age_info_demo)</span>
+<span id="cb6-7"><a href="#cb6-7" tabindex="-1"></a>hale_2023 <span class="ot">&lt;-</span> <span class="fu">compute_hale</span>(total_mx_2023, total_yld_2023, age_info_demo)</span>
+<span id="cb6-8"><a href="#cb6-8" tabindex="-1"></a></span>
+<span id="cb6-9"><a href="#cb6-9" tabindex="-1"></a><span class="fu">c</span>(<span class="at">HALE_1990 =</span> <span class="fu">round</span>(hale_1990<span class="sc">$</span>HALE0, <span class="dv">2</span>),</span>
+<span id="cb6-10"><a href="#cb6-10" tabindex="-1"></a>  <span class="at">HALE_2023 =</span> <span class="fu">round</span>(hale_2023<span class="sc">$</span>HALE0, <span class="dv">2</span>),</span>
+<span id="cb6-11"><a href="#cb6-11" tabindex="-1"></a>  <span class="at">change    =</span> <span class="fu">round</span>(hale_2023<span class="sc">$</span>HALE0 <span class="sc">-</span> hale_1990<span class="sc">$</span>HALE0, <span class="dv">2</span>))</span></code></pre></div>
+</div>
+<div id="step-3-shapley-decomposition" class="section level2">
+<h2>Step 3: Shapley decomposition</h2>
+<p><code>run_shapley_decomp()</code> decomposes the total HALE change
+into additive contributions of individual causes, further separating
+mortality‑driven and disability‑driven components.</p>
+<div class="sourceCode" id="cb7"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">2026</span>) <span class="co"># for reproducibility</span></span>
+<span id="cb7-2"><a href="#cb7-2" tabindex="-1"></a>decomp <span class="ot">&lt;-</span> <span class="fu">run_shapley_decomp</span>(</span>
+<span id="cb7-3"><a href="#cb7-3" tabindex="-1"></a>  <span class="at">base_mx    =</span> mx_1990,</span>
+<span id="cb7-4"><a href="#cb7-4" tabindex="-1"></a>  <span class="at">base_yld   =</span> yld_1990,</span>
+<span id="cb7-5"><a href="#cb7-5" tabindex="-1"></a>  <span class="at">target_mx  =</span> mx_2023,</span>
+<span id="cb7-6"><a href="#cb7-6" tabindex="-1"></a>  <span class="at">target_yld =</span> yld_2023,</span>
+<span id="cb7-7"><a href="#cb7-7" tabindex="-1"></a>  <span class="at">causes     =</span> cause_ids,</span>
+<span id="cb7-8"><a href="#cb7-8" tabindex="-1"></a>  <span class="at">ages       =</span> age_info_demo,</span>
+<span id="cb7-9"><a href="#cb7-9" tabindex="-1"></a>  <span class="at">n_perm     =</span> <span class="dv">500</span>  <span class="co"># In practice use 5000 or more</span></span>
+<span id="cb7-10"><a href="#cb7-10" tabindex="-1"></a>)</span>
+<span id="cb7-11"><a href="#cb7-11" tabindex="-1"></a></span>
+<span id="cb7-12"><a href="#cb7-12" tabindex="-1"></a><span class="co"># Total contributions by cause</span></span>
+<span id="cb7-13"><a href="#cb7-13" tabindex="-1"></a>total_contrib <span class="ot">&lt;-</span> <span class="fu">data.table</span>(</span>
+<span id="cb7-14"><a href="#cb7-14" tabindex="-1"></a>  <span class="at">cause_id =</span> <span class="fu">names</span>(decomp<span class="sc">$</span>total_effect),</span>
+<span id="cb7-15"><a href="#cb7-15" tabindex="-1"></a>  <span class="at">total    =</span> decomp<span class="sc">$</span>total_effect,</span>
+<span id="cb7-16"><a href="#cb7-16" tabindex="-1"></a>  <span class="at">death    =</span> decomp<span class="sc">$</span>death_effect,</span>
+<span id="cb7-17"><a href="#cb7-17" tabindex="-1"></a>  <span class="at">disability =</span> decomp<span class="sc">$</span>disability_effect</span>
+<span id="cb7-18"><a href="#cb7-18" tabindex="-1"></a>)</span>
+<span id="cb7-19"><a href="#cb7-19" tabindex="-1"></a>total_contrib[<span class="fu">order</span>(<span class="sc">-</span>total)][<span class="dv">1</span><span class="sc">:</span><span class="dv">5</span>]</span></code></pre></div>
+<p>The sum of all Shapley values equals the total HALE change (up to
+Monte Carlo error):</p>
+<div class="sourceCode" id="cb8"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" tabindex="-1"></a><span class="fu">sum</span>(decomp<span class="sc">$</span>total_effect)</span>
+<span id="cb8-2"><a href="#cb8-2" tabindex="-1"></a>decomp<span class="sc">$</span>total_change</span></code></pre></div>
+</div>
+<div id="step-4-secondorder-interaction-indices" class="section level2">
+<h2>Step 4: Second‑order interaction indices</h2>
+<p><code>compute_shapley_interactions()</code> quantifies pairwise
+synergies (positive values) and antagonisms (negative values) among the
+leading causes.</p>
+<div class="sourceCode" id="cb9"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" tabindex="-1"></a>inter_df <span class="ot">&lt;-</span> <span class="fu">compute_shapley_interactions</span>(</span>
+<span id="cb9-2"><a href="#cb9-2" tabindex="-1"></a>  <span class="at">base_mx    =</span> mx_1990,</span>
+<span id="cb9-3"><a href="#cb9-3" tabindex="-1"></a>  <span class="at">base_yld   =</span> yld_1990,</span>
+<span id="cb9-4"><a href="#cb9-4" tabindex="-1"></a>  <span class="at">target_mx  =</span> mx_2023,</span>
+<span id="cb9-5"><a href="#cb9-5" tabindex="-1"></a>  <span class="at">target_yld =</span> yld_2023,</span>
+<span id="cb9-6"><a href="#cb9-6" tabindex="-1"></a>  <span class="at">causes     =</span> cause_ids,</span>
+<span id="cb9-7"><a href="#cb9-7" tabindex="-1"></a>  <span class="at">ages       =</span> age_info_demo,</span>
+<span id="cb9-8"><a href="#cb9-8" tabindex="-1"></a>  <span class="at">top_n      =</span> <span class="dv">10</span>,</span>
+<span id="cb9-9"><a href="#cb9-9" tabindex="-1"></a>  <span class="at">n_perm     =</span> <span class="dv">200</span>,       <span class="co"># small for demo, use 1000+ in practice</span></span>
+<span id="cb9-10"><a href="#cb9-10" tabindex="-1"></a>  <span class="at">point_est  =</span> decomp<span class="sc">$</span>total_effect</span>
+<span id="cb9-11"><a href="#cb9-11" tabindex="-1"></a>)</span>
+<span id="cb9-12"><a href="#cb9-12" tabindex="-1"></a></span>
+<span id="cb9-13"><a href="#cb9-13" tabindex="-1"></a><span class="co"># Display top interactions</span></span>
+<span id="cb9-14"><a href="#cb9-14" tabindex="-1"></a><span class="fu">head</span>(inter_df[<span class="fu">order</span>(<span class="sc">-</span><span class="fu">abs</span>(interaction))], <span class="dv">10</span>)</span></code></pre></div>
+</div>
+<div id="step-5-uncertainty-propagation-via-parametric-bootstrap" class="section level2">
+<h2>Step 5: Uncertainty propagation via parametric bootstrap</h2>
+<p><code>bootstrap_shapley()</code> uses a parametric bootstrap
+(triangular distribution from GBD uncertainty intervals) to obtain 95%
+confidence intervals for all Shapley values.</p>
+<div class="sourceCode" id="cb10"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb10-1"><a href="#cb10-1" tabindex="-1"></a>boot_res <span class="ot">&lt;-</span> <span class="fu">bootstrap_shapley</span>(</span>
+<span id="cb10-2"><a href="#cb10-2" tabindex="-1"></a>  <span class="at">deaths_data  =</span> demo_gbd[measure_id <span class="sc">==</span> <span class="dv">1</span>],</span>
+<span id="cb10-3"><a href="#cb10-3" tabindex="-1"></a>  <span class="at">ylds_data    =</span> demo_gbd[measure_id <span class="sc">==</span> <span class="dv">3</span>],</span>
+<span id="cb10-4"><a href="#cb10-4" tabindex="-1"></a>  <span class="at">base_year    =</span> <span class="dv">1990</span>,</span>
+<span id="cb10-5"><a href="#cb10-5" tabindex="-1"></a>  <span class="at">target_year  =</span> <span class="dv">2023</span>,</span>
+<span id="cb10-6"><a href="#cb10-6" tabindex="-1"></a>  <span class="at">cause_ids    =</span> cause_ids,</span>
+<span id="cb10-7"><a href="#cb10-7" tabindex="-1"></a>  <span class="at">age_ids      =</span> age_ids,</span>
+<span id="cb10-8"><a href="#cb10-8" tabindex="-1"></a>  <span class="at">ages_info    =</span> age_info_demo,</span>
+<span id="cb10-9"><a href="#cb10-9" tabindex="-1"></a>  <span class="at">n_boot       =</span> <span class="dv">200</span>,        <span class="co"># use 1000+ in real analysis</span></span>
+<span id="cb10-10"><a href="#cb10-10" tabindex="-1"></a>  <span class="at">n_perm_inner =</span> <span class="dv">100</span>,        <span class="co"># use 5000+ in real analysis</span></span>
+<span id="cb10-11"><a href="#cb10-11" tabindex="-1"></a>  <span class="at">parallel     =</span> <span class="cn">FALSE</span></span>
+<span id="cb10-12"><a href="#cb10-12" tabindex="-1"></a>)</span>
+<span id="cb10-13"><a href="#cb10-13" tabindex="-1"></a></span>
+<span id="cb10-14"><a href="#cb10-14" tabindex="-1"></a><span class="co"># Total effect summary for top causes</span></span>
+<span id="cb10-15"><a href="#cb10-15" tabindex="-1"></a>boot_res<span class="sc">$</span>boot_total[<span class="fu">order</span>(<span class="sc">-</span><span class="fu">abs</span>(point_est))][<span class="dv">1</span><span class="sc">:</span><span class="dv">5</span>]</span>
+<span id="cb10-16"><a href="#cb10-16" tabindex="-1"></a>The output contains point estimates and bootstrap‑based <span class="dv">95</span>% uncertainty <span class="fu">intervals</span> (lower, upper) <span class="cf">for</span> total, death, and disability effects.</span></code></pre></div>
+</div>
+<div id="conclusion" class="section level2">
+<h2>Conclusion</h2>
+<p>This vignette illustrated the core workflow of the
+<strong>shapleyHALE</strong> package:</p>
+<ul>
+<li>building rate matrices from GBD‑style data,</li>
+<li>computing HALE via the Sullivan method,</li>
+<li>decomposing changes with Shapley values,</li>
+<li>quantifying pairwise interactions,</li>
+<li>and propagating uncertainty with a parametric bootstrap.</li>
+</ul>
+<p>The framework is fully portable and can be applied to any population
+for which age‑ and cause‑specific rates are available. For further
+details on the methodology, please refer to the accompanying paper.</p>
+</div>
+
+
+
+<!-- code folding -->
+
+
+<!-- dynamically load mathjax for compatibility with self-contained -->
+<script>
+  (function () {
+    var script = document.createElement("script");
+    script.type = "text/javascript";
+    script.src  = "https://mathjax.rstudio.com/latest/MathJax.js?config=TeX-AMS-MML_HTMLorMML";
+    document.getElementsByTagName("head")[0].appendChild(script);
+  })();
+</script>
+
+</body>
+</html>
